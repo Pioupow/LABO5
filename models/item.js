@@ -29,19 +29,23 @@ class ItemList {
     removeItemById(id) {
         const index = this.tab.findIndex(item => item.id === id);
         if (index !== -1) {
+            const removedItem = this.tab[index];
             this.tab.splice(index, 1);
-            return 1;
+            return { success: true, message: `Item "${removedItem.nom}" supprimé avec succès` };
         }
-        return 0;
+        console.log(`✗ Échec de suppression - Aucun item trouvé avec l'ID: ${id}`);
+        return { success: false, message: `Aucun item trouvé avec le ID: ${id}` };
     }
 
     removeItemByName(nom) {
         const index = this.tab.findIndex(item => item.nom === nom);
         if (index !== -1) {
+            const removedItem = this.tab[index];
             this.tab.splice(index, 1);
-            return 1;
+            return { success: true, message: `Item "${nom}" supprimé avec succès` };
         }
-        return 0;
+        console.log(`✗ Échec de suppression - Aucun item trouvé avec le nom: "${nom}"`);
+        return { success: false, message: `Aucun item trouvé avec le nom: "${nom}"` };
     }
 
     getLastItemId() {

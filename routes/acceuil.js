@@ -12,9 +12,11 @@ const { Item, ItemList } = require('../models/item.js');
 var router = express.Router();
 
 router.get('/', function(req, res, next) {
+  const errorMessage = req.query.error;
   res.render('pages/acceuil', { 
     title: 'Liste des Items',
-    items: global.itemList.tab 
+    items: global.itemList.tab,
+    errorMessage: errorMessage || null
   });
 });
 
@@ -26,13 +28,25 @@ router.post('/add', function(req, res, next) {
 });
 
 router.post('/removeById', function(req, res, next) {
-  global.itemList.removeItemById(Number(req.body.id));
-  res.redirect('/');
+  const result = global.itemList.removeItemById(Number(req.body.id));
+  if (!result.success) {
+    // Seulement rediriger avec l'erreur si la suppression a échoué
+    res.redirect(`/?error=${encodeURIComponent(result.message)}`);
+  } else {
+    // Suppression réussie, redirection simple sans message
+    res.redirect('/');
+  }
 });
 
 router.post('/removeByName', function(req, res, next) {
-  global.itemList.removeItemByName(req.body.nom);
-  res.redirect('/');
+  const result = global.itemList.removeItemByName(req.body.nom);
+  if (!result.success) {
+    // Seulement rediriger avec l'erreur si la suppression a échoué
+    res.redirect(`/?error=${encodeURIComponent(result.message)}`);
+  } else {
+    // Suppression réussie, redirection simple sans message
+    res.redirect('/');
+  }
 });
 
 module.exports = router;    

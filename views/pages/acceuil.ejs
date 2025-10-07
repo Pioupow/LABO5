@@ -80,5 +80,12 @@
     </div>
 
     <%- include('../partials/footer') %>
+
+    <!-- Message d'erreur -->
+    <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+        <script>
+            alert('Erreur: <%- errorMessage %>');
+        </script>
+    <% } %>
 </body>
 </html>
