@@ -10,6 +10,7 @@ var express = require('express');
 const { Item, ItemList } = require('./models/item.js');
 var app = express();
 
+
 // Créer une instance globale d'ItemList
 global.itemList = new ItemList();
 
