@@ -21,14 +21,20 @@ app.use(express.static('./public'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-app.use('/', require('./routes/acceuil'));
-app.use(function (req, res, next) {
-    res.status(404)
-    res.render("pages/404.ejs");
-});
+
 
 let server = app.listen(PORT, function(){
     console.log('Server is running on port ' + PORT);
+});
+
+let io = require('socket.io')(server);
+
+const acceuilRouter = require('./routes/acceuil')(io);
+app.use('/', acceuilRouter);
+
+app.use(function (req, res, next) {
+    res.status(404)
+    res.render("pages/404.ejs");
 });
 
 // gestion des erreurs

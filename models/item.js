@@ -1,3 +1,10 @@
+ /**
+  * @file     item.js
+  * @author   Nathan Levasseur (202339974@clg.qc.ca)
+  * @version  1
+  * @date     07/10/2025
+  * @brief    Modèle représentant un item et une liste d'items
+  */
  class Item {
     constructor(id, nom, prix) {
         this.id = id;
@@ -53,6 +60,5 @@ class ItemList {
         return this.tab[this.tab.length - 1].id;
     }
 }
-
 // Pour l'utilisation avec Node.js (server.js)
 module.exports = { Item, ItemList };

@@ -1,1 +1,27 @@
- 
+<!DOCTYPE html>
+ <!--/**
+  * @file     404.ejs
+  * @author   Nathan Levasseur (202339974@clg.qc.ca)
+  * @version  1
+  * @date     07/10/2025
+  * @brief    Page d'erreur 404 affichant un message de non trouvé.
+  */-->
+<html lang="fr">
+<head>
+  <%- include('../partials/head') %>
+  <title>404 - Page non trouvée</title>
+</head>
+<body class="bg-light">
+  <%- include('../partials/header') %>
+
+  <main class="container py-5">
+    <div class="text-center">
+      <h1 class="display-4 fw-bold">404</h1>
+      <p class="lead text-muted mb-4">Page non trouvée</p>
+      <a href="/" class="btn btn-primary">Retour à l'accueil</a>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

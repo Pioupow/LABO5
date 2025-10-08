@@ -1,4 +1,13 @@
 <!DOCTYPE html>
+
+ <!--/**
+  * @file     acceuil.ejs
+  * @author   Nathan Levasseur (202339974@clg.qc.ca)
+  * @version  1
+  * @date     07/10/2025
+  * @brief    Page d'accueil affichant la liste des items et les formulaires pour les gérer.
+  */-->
+
 <html lang="fr">
 
 <head>
@@ -28,23 +37,21 @@
                 </thead>
                 <tbody>
                     <% items.forEach(function(item) { %>
-                        <tr>
-                            <td>
+                        <tr id="item-row-<%= item.id %>" data-id="<%= item.id %>" data-name="<%- item.nom %>">
+                            <td class="cell-id">
                                 <%= item.id %>
                             </td>
-                            <td>
-                                <%= item.nom %>
-                            </td>
-                            <td>
+                            <td class="cell-nom"><%- item.nom %></td>
+                            <td class="cell-prix">
                                 <%= item.prix %> $
                             </td>
-                            <td>
+                            <td class="cell-date">
                                 <%= item.dateCreation %>
                             </td>
                         </tr>
                         <% }); %>
                             <% if (items.length===0) { %>
-                                <tr>
+                                <tr id="no-items-row">
                                     <td colspan="4" class="text-center text-muted">Aucun item trouvé</td>
                                 </tr>
                                 <% } %>
@@ -111,13 +118,73 @@
         </div>
 
         <%- include('../partials/footer') %>
+            <script>
+                $(function () {
+                    const socket = io();
+                    const $tbody = $('table.table tbody');
 
+                    const fmtPrix = (v) => {
+                        const n = Number(v);
+                        return Number.isFinite(n) ? n + ' $' : v + ' $';
+                    };
+
+                    const removeNoItemsRow = () => { $('#no-items-row').remove(); };
+                    const addNoItemsRowIfEmpty = () => {
+                        if ($tbody.find('tr[id^="item-row-"]').length === 0) {
+                            $tbody.append('<tr id="no-items-row"><td colspan="4" class="text-center text-muted">Aucun item trouvé</td></tr>');
+                        }
+                    };
+
+                    // Ajout
+                    socket.on('item:added', (item) => {
+                        removeNoItemsRow();
+                        $('#item-row-' + item.id).remove(); // éviter doublon
+                        const rowHtml =
+                            '<tr id="item-row-' + item.id + '" data-id="' + item.id + '" data-name="' + $('<div>').text(item.nom).html() + '">' +
+                            '<td class="cell-id">' + item.id + '</td>' +
+                            '<td class="cell-nom">' + $('<div>').text(item.nom).html() + '</td>' +
+                            '<td class="cell-prix">' + fmtPrix(item.prix) + '</td>' +
+                            '<td class="cell-date">' + (item.dateCreation || '') + '</td>' +
+                            '</tr>';
+                        $tbody.append(rowHtml);
+                    });
+
+                    // Suppression par ID
+                    socket.on('item:deleted', ({ id }) => {
+                        $('#item-row-' + id).remove();
+                        addNoItemsRowIfEmpty();
+                    });
+
+                    // Suppression par nom (toutes les lignes correspondantes)
+                    socket.on('item:deletedByName', ({ nom }) => {
+                        $tbody.find('tr[id^="item-row-"]').filter(function () {
+                            return $(this).data('name') === nom;
+                        }).remove();
+                        addNoItemsRowIfEmpty();
+                    });
+
+                    // Mise à jour
+                    socket.on('item:updated', ({ id, nom, prix }) => {
+                        const $tr = $('#item-row-' + id);
+                        if (!$tr.length) return;
+                        if (typeof nom === 'string') {
+                            $tr.data('name', nom);
+                            $tr.find('.cell-nom').text(nom);
+                        }
+                        if (typeof prix !== 'undefined') {
+                            $tr.find('.cell-prix').text(fmtPrix(prix));
+                        }
+                    });
+
+                });
+            </script>
             <!-- Message d'erreur -->
             <% if (typeof errorMessage !=='undefined' && errorMessage) { %>
                 <script>
                     alert('Erreur: <%- errorMessage %>');
                 </script>
                 <% } %>
+
 </body>
 
 </html>
