@@ -75,6 +75,36 @@ client.on('message', function (topic, message) {
     }
     return;
   }
+  if (topic === 'ITEM/MODULE/UPDATE') {
+    const text = message.toString('utf-8').trim();
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+    if (lines.length < 3) {
+      console.log('MQTT UPDATE: payload invalide (id, nouveauNom, nouveauPrix attendus)');
+      return;
+    }
+
+    const id = parseInt(lines[0], 10);
+    const nouveauNom = lines[1];
+
+    let prixStr = lines[2];
+    const nouveauPrix = parseFloat(prixStr.replace(',', '.'));
+
+    if (!Number.isInteger(id) || !nouveauNom || Number.isNaN(nouveauPrix)) {
+      console.log('MQTT UPDATE: données invalides');
+      return;
+    }
+
+    const item = global.itemList.tab.find(i => i.id === id);
+    if (!item) {
+      console.log(`MQTT UPDATE: aucun item trouvé avec l'id: ${id}`);
+      return;
+    }
+
+    item.nom = nouveauNom;
+    item.prix = nouveauPrix;
+    return;
+  }
 });
 
 router.get('/', function (req, res, next) {
@@ -121,5 +151,27 @@ router.post('/removeByName', function (req, res, next) {
   }
 });
 
+router.post('/update', function (req, res, next) {
+  const id = parseInt(req.body.id, 10);
+  const nom = typeof req.body.nom === 'string' ? req.body.nom.trim() : '';
+  const prix = parseFloat(req.body.prix);
+
+  if (!Number.isInteger(id) || !nom || Number.isNaN(prix)) {
+    return res.redirect(`/?error=${encodeURIComponent('Paramètres invalides pour la mise à jour')}`);
+  }
+
+  const item = global.itemList.tab.find(i => i.id === id);
+  if (!item) {
+    console.log(`Mise à jour impossible: aucun item avec l'id ${id}`);
+    return res.redirect(`/?error=${encodeURIComponent(`Aucun item trouvé avec l'id: ${id}`)}`);
+  }
+
+  item.nom = nom;
+  item.prix = prix;
+
+  client.publish('ITEM/WEB/UPDATE', `${id}\n${nom}\n${prix}\n`, { qos: 1 });
+
+  return res.redirect('/');
+});
 module.exports = router;
 

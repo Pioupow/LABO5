@@ -1,91 +1,123 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <%- include('../partials/head') %>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <title><%= title %></title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <title>
+            <%= title %>
+        </title>
 </head>
+
 <body>
     <%- include('../partials/header') %>
-    
-    <div class="container mt-4">
-        <h1 class="mb-4"><%= title %></h1>
-        
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Nom</th>
-                    <th>Prix</th>
-                    <th>Date de création</th>
-                </tr>
-            </thead>
-            <tbody>
-                <% items.forEach(function(item) { %>
+
+        <div class="container mt-4">
+            <h1 class="mb-4">
+                <%= title %>
+            </h1>
+
+            <table class="table table-striped">
+                <thead>
                     <tr>
-                        <td><%= item.id %></td>
-                        <td><%= item.nom %></td>
-                        <td><%= item.prix %> $</td>
-                        <td><%= item.dateCreation %></td>
+                        <th>#</th>
+                        <th>Nom</th>
+                        <th>Prix</th>
+                        <th>Date de création</th>
                     </tr>
-                <% }); %>
-                <% if (items.length === 0) { %>
-                    <tr>
-                        <td colspan="4" class="text-center text-muted">Aucun item trouvé</td>
-                    </tr>
+                </thead>
+                <tbody>
+                    <% items.forEach(function(item) { %>
+                        <tr>
+                            <td>
+                                <%= item.id %>
+                            </td>
+                            <td>
+                                <%= item.nom %>
+                            </td>
+                            <td>
+                                <%= item.prix %> $
+                            </td>
+                            <td>
+                                <%= item.dateCreation %>
+                            </td>
+                        </tr>
+                        <% }); %>
+                            <% if (items.length===0) { %>
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">Aucun item trouvé</td>
+                                </tr>
+                                <% } %>
+                </tbody>
+            </table>
+
+            <hr>
+
+            <h2>Ajouter un item</h2>
+            <form method="POST" action="/add" class="mb-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <input name="nom" placeholder="Nom" required class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <input name="prix" placeholder="Prix" type="number" step="0.01" required class="form-control">
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-success">Ajouter</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h2>Supprimer un item par ID</h2>
+                    <form method="POST" action="/removeById" class="mb-0">
+                        <div class="input-group">
+                            <input name="id" placeholder="ID" type="number" required class="form-control">
+                            <button class="btn btn-danger" type="submit">Supprimer par ID</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="col-md-6">
+                    <h2>Supprimer un item par nom</h2>
+                    <form method="POST" action="/removeByName" class="mb-0">
+                        <div class="input-group">
+                            <input name="nom" placeholder="Nom" required class="form-control">
+                            <button class="btn btn-danger" type="submit">Supprimer par nom</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <h2>Modifier un item de la liste</h2>
+            <form method="POST" action="/update" class="mb-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <input name="id" placeholder="ID de l'item à modifier" type="number" required
+                            class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <input name="nom" placeholder="Nouveau nom" required class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <input name="prix" placeholder="Nouveau prix" type="number" step="0.01" required
+                            class="form-control">
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-warning">Modifier</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <%- include('../partials/footer') %>
+
+            <!-- Message d'erreur -->
+            <% if (typeof errorMessage !=='undefined' && errorMessage) { %>
+                <script>
+                    alert('Erreur: <%- errorMessage %>');
+                </script>
                 <% } %>
-            </tbody>
-        </table>
-
-        <hr>
-
-        <h2>Ajouter un item</h2>
-        <form method="POST" action="/add" class="mb-4">
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <input name="nom" placeholder="Nom" required class="form-control">
-                </div>
-                <div class="col-md-6">
-                    <input name="prix" placeholder="Prix" type="number" step="0.01" required class="form-control">
-                </div>
-                <div class="col-12">
-                    <button class="btn btn-success">Ajouter</button>
-                </div>
-            </div>
-        </form>
-
-        <h2>Supprimer un item par ID</h2>
-        <form method="POST" action="/removeById" class="mb-4">
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <input name="id" placeholder="ID" type="number" required class="form-control">
-                </div>
-                <div class="col-12">
-                    <button class="btn btn-danger">Supprimer par ID</button>
-                </div>
-            </div>
-        </form>
-
-        <h2>Supprimer un item par nom</h2>
-        <form method="POST" action="/removeByName" class="mb-4">
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <input name="nom" placeholder="Nom" required class="form-control">
-                </div>
-                <div class="col-12">
-                    <button class="btn btn-danger">Supprimer par nom</button>
-                </div>
-            </div>
-        </form>
-    </div>
-
-    <%- include('../partials/footer') %>
-
-    <!-- Message d'erreur -->
-    <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
-        <script>
-            alert('Erreur: <%- errorMessage %>');
-        </script>
-    <% } %>
 </body>
+
 </html>
